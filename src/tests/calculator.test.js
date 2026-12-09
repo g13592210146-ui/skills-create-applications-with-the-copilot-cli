@@ -1,7 +1,16 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { add, subtract, multiply, divide, calculate } = require('../calculator');
+const {
+  add,
+  subtract,
+  multiply,
+  divide,
+  modulo,
+  power,
+  squareRoot,
+  calculate,
+} = require('../calculator');
 
 test('addition', async (t) => {
   await t.test('adds the example operands', () => {
@@ -60,6 +69,53 @@ test('division', async (t) => {
   });
 });
 
+test('modulo', async (t) => {
+  await t.test('returns the remainder of the example operands', () => {
+    assert.equal(modulo(5, 2), 1);
+  });
+
+  await t.test('handles zero and negative operands', () => {
+    assert.equal(modulo(0, 3), 0);
+    assert.equal(modulo(-5, 2), -1);
+    assert.equal(modulo(5, -2), 1);
+  });
+
+  await t.test('throws a clear error when the divisor is zero', () => {
+    assert.throws(() => modulo(5, 0), {
+      message: 'Modulo by zero is not allowed.',
+    });
+  });
+});
+
+test('power', async (t) => {
+  await t.test('raises the example base to its exponent', () => {
+    assert.equal(power(2, 3), 8);
+  });
+
+  await t.test('handles zero, negative, and fractional exponents', () => {
+    assert.equal(power(5, 0), 1);
+    assert.equal(power(2, -2), 0.25);
+    assert.equal(power(9, 0.5), 3);
+  });
+});
+
+test('square root', async (t) => {
+  await t.test('returns the square root of the example operand', () => {
+    assert.equal(squareRoot(16), 4);
+  });
+
+  await t.test('handles zero and decimal results', () => {
+    assert.equal(squareRoot(0), 0);
+    assert.equal(squareRoot(2.25), 1.5);
+  });
+
+  await t.test('throws a clear error for negative numbers', () => {
+    assert.throws(() => squareRoot(-1), {
+      message: 'Square root of a negative number is not allowed.',
+    });
+  });
+});
+
 test('calculate dispatches all supported operators', () => {
   assert.equal(calculate(2, '+', 3), 5);
   assert.equal(calculate(10, '-', 4), 6);
@@ -67,10 +123,14 @@ test('calculate dispatches all supported operators', () => {
   assert.equal(calculate(45, '×', 2), 90);
   assert.equal(calculate(20, '/', 5), 4);
   assert.equal(calculate(20, '÷', 5), 4);
+  assert.equal(calculate(5, '%', 2), 1);
+  assert.equal(calculate(2, '^', 3), 8);
+  assert.equal(calculate(16, 'sqrt'), 4);
+  assert.equal(calculate(16, '√'), 4);
 });
 
 test('calculate rejects unsupported operators', () => {
-  assert.throws(() => calculate(2, '%', 3), {
-    message: 'Unsupported operator: %',
+  assert.throws(() => calculate(2, '?', 3), {
+    message: 'Unsupported operator: ?',
   });
 });
